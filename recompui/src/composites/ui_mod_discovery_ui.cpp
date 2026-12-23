@@ -33,6 +33,7 @@ namespace recompui
         ContextId context = get_current_context();
 
         set_width(100.0f, Unit::Percent);
+        set_flex(0.0f, 0.0f);
         entry_container = context.create_element<Container>(
             this, FlexDirection::Row, JustifyContent::FlexStart);
         entry_container->set_width(100.0f, Unit::Percent);

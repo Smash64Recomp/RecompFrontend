@@ -1,7 +1,9 @@
 #include "file.h"
 
 #include <SDL.h>
+#if !IOS
 #include "nfd.h"
+#endif
 #include "RmlUi/Core.h"
 
 #include "recompui/program_config.h"
@@ -20,6 +22,7 @@
 #endif
 
 namespace recompui {
+#if !IOS
     static void perform_file_dialog_operation(const std::function<void(bool, const std::filesystem::path&)>& callback) {
         nfdnchar_t* native_path = nullptr;
         nfdresult_t result = NFD_OpenDialogN(&native_path, nullptr, 0, nullptr);
@@ -58,7 +61,13 @@ namespace recompui {
         callback(success, paths);
     }
 
+#endif
+
     std::filesystem::path file::get_app_folder_path() {
+#if IOS
+        const auto documents = file::apple::get_application_support_directory();
+        return documents.value_or(std::filesystem::path{});
+#else
         // directly check for portable.txt (windows and native linux binary)
         if (std::filesystem::exists("portable.txt")) {
             return std::filesystem::current_path();
@@ -112,6 +121,7 @@ namespace recompui {
 #endif
 
         return recomp_dir;
+#endif
     }
 
     std::filesystem::path file::get_program_path() {
@@ -129,7 +139,11 @@ namespace recompui {
     }
 
     void file::open_file_dialog(std::function<void(bool success, const std::filesystem::path& path)> callback) {
-#ifdef __APPLE__
+#if IOS
+        file::apple::open_document_picker(false, [callback](bool success, const std::list<std::filesystem::path>& paths) {
+            callback(success && !paths.empty(), paths.empty() ? std::filesystem::path{} : paths.front());
+        });
+#elif defined(__APPLE__)
         file::apple::dispatch_on_ui_thread([callback]() {
             perform_file_dialog_operation(callback);
         });
@@ -139,7 +153,9 @@ namespace recompui {
     }
 
     void file::open_file_dialog_multiple(std::function<void(bool success, const std::list<std::filesystem::path>& paths)> callback) {
-#ifdef __APPLE__
+#if IOS
+        file::apple::open_document_picker(true, std::move(callback));
+#elif defined(__APPLE__)
         file::apple::dispatch_on_ui_thread([callback]() {
             perform_file_dialog_operation_multiple(callback);
         });

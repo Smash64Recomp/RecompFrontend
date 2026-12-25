@@ -23,6 +23,9 @@ namespace recompui {
             std::optional<std::filesystem::path> get_application_support_directory();
             std::filesystem::path get_bundle_resource_directory();
             std::filesystem::path get_bundle_directory();
+#if IOS
+            void open_document_picker(bool multiple, std::function<void(bool, const std::list<std::filesystem::path>&)> callback);
+#endif
         }
         #endif
     }

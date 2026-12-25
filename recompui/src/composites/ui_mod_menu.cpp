@@ -295,6 +295,8 @@ void ModMenu::open_mods_folder() {
 #elif defined(__linux__)
     std::string command = "xdg-open \"" + mods_directory.string() + "\" &";
     std::system(command.c_str());
+#elif IOS
+    recompui::message_box("Open the Harvest Moon 64: Recompiled folder in the Files app.");
 #elif defined(__APPLE__)
     std::string command = "open \"" + mods_directory.string() + "\"";
     std::system(command.c_str());

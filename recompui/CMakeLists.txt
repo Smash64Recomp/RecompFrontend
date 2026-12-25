@@ -20,6 +20,9 @@ file(GLOB UTIL_CXX_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/util/*.cpp)
 
 if (APPLE)
     set(UTIL_CXX_SOURCES ${UTIL_CXX_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/util/support_apple.mm)
+    if (IOS)
+        set_source_files_properties(src/util/support_apple.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    endif()
 endif()
 
 set(RML_BACKEND_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/lib/RmlUi/Backends/RmlUi_Platform_SDL.cpp)
@@ -102,8 +105,9 @@ target_include_directories(recompui PUBLIC
 build_vertex_shader(recompui "shaders/InterfaceVS.hlsl" "shaders/InterfaceVS.hlsl")
 build_pixel_shader(recompui "shaders/InterfacePS.hlsl" "shaders/InterfacePS.hlsl")
 
-# Find curl package from vcpkg
-find_package(CURL REQUIRED)
+if (NOT IOS OR NOT TARGET CURL::libcurl)
+    find_package(CURL REQUIRED)
+endif()
 
 target_include_directories(recompui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include/recompui")
 

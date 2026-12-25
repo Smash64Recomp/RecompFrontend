@@ -9,6 +9,9 @@
 
 #include "ultramodern/ultramodern.hpp"
 #include "ultramodern/config.hpp"
+#if IOS
+#include "librecomp/game.hpp"
+#endif
 
 #include "renderer.h"
 #include "recompui/recompui.h"
@@ -269,6 +272,10 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     // Set up the RT64 application configuration fields.
     RT64::ApplicationConfiguration appConfig;
     appConfig.useConfigurationFile = false;
+#if IOS
+    appConfig.detectDataPath = false;
+    appConfig.dataPath = recomp::get_config_path() / "rt64";
+#endif
 
     // Create the RT64 application.
     app = std::make_unique<RT64::Application>(appCore, appConfig);
@@ -284,6 +291,9 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
     // Set the target presentation mode.
     app->enhancementConfig.presentation.mode = to_rt64(presentation_mode);
     // Pick an API if the user has set an override.
+#if IOS
+    app->userConfig.graphicsAPI = RT64::UserConfiguration::GraphicsAPI::Metal;
+#else
     switch (cur_config.api_option) {
         case ultramodern::renderer::GraphicsApi::D3D12:
             app->userConfig.graphicsAPI = RT64::UserConfiguration::GraphicsAPI::D3D12;
@@ -299,6 +309,8 @@ renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::renderer::Window
             app->userConfig.graphicsAPI = RT64::UserConfiguration::GraphicsAPI::Automatic;
             break;
     }
+
+#endif
 
     // Set up the RT64 application.
     uint32_t thread_id = 0;

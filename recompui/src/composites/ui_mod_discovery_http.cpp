@@ -1,4 +1,7 @@
 #include "ui_mod_discovery.h"
+#if IOS
+#include "util/file.h"
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -26,6 +29,10 @@ namespace recompui
             curl_easy_setopt(handle, CURLOPT_USERAGENT, "ModDownloader/1.0");
             curl_easy_setopt(handle, CURLOPT_SSL_VERIFYPEER, 1L);
             curl_easy_setopt(handle, CURLOPT_SSL_VERIFYHOST, 2L);
+#if IOS
+            const auto ca_bundle = file::get_program_path() / "cacert.pem";
+            curl_easy_setopt(handle, CURLOPT_CAINFO, ca_bundle.c_str());
+#endif
         }
 
         ~CurlSession()

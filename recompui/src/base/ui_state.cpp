@@ -894,7 +894,7 @@ void draw_hook(plume::RenderCommandList* command_list, plume::RenderFramebuffer*
         static int prev_width = 0;
         static int prev_height = 0;
 
-        if (prev_width != width || prev_height != height || ui_state->context->GetDimensions() != Rml::Vector2i(width, height)) {
+        if (prev_width != width || prev_height != height) {
             ui_state->context->SetDimensions({ width, height });
         }
         prev_width = width;

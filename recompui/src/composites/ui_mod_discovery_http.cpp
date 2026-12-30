@@ -4,8 +4,6 @@
 #include <chrono>
 #include <curl/curl.h>
 #include <filesystem>
-#include <gzip/decompress.hpp>
-#include <gzip/utils.hpp>
 #include <stdexcept>
 #include <string>
 
@@ -100,6 +98,7 @@ namespace recompui
         std::string response;
 
         curl_easy_setopt(session.handle, CURLOPT_URL, url.c_str());
+        curl_easy_setopt(session.handle, CURLOPT_ACCEPT_ENCODING, "");
         curl_easy_setopt(session.handle, CURLOPT_WRITEFUNCTION,
                          write_string_callback);
         curl_easy_setopt(session.handle, CURLOPT_WRITEDATA, &response);
@@ -118,9 +117,6 @@ namespace recompui
         if (response.empty())
             throw std::runtime_error("No data received from server");
 
-        // Thunderstore's new API uses gzip blobs.
-        if (gzip::is_compressed(response.data(), response.size()))
-            return gzip::decompress(response.data(), response.size());
         return response;
     }
 

@@ -34,7 +34,7 @@ namespace recompui
             {
                 tmp <<= 6;
                 if (data[i + j] == '=')
-                    break;
+                    continue;
                 auto pos = chars.find(data[i + j]);
                 if (pos == std::string::npos)
                     return {};

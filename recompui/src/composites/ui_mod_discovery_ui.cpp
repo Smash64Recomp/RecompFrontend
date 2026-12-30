@@ -513,7 +513,7 @@ namespace recompui
                     0, std::char_traits<char>::length(data_image_prefix),
                     data_image_prefix) == 0)
             {
-                thumbnail_src = "discovery_thumb_" + std::to_string(std::hash<std::string>{}(
+                thumbnail_src = "?/discovery_thumb_" + std::to_string(std::hash<std::string>{}(
                     !mod_data.id.empty() ? mod_data.id : (!mod_data.thumbnail_url.empty() ? mod_data.thumbnail_url : mod_data.name)));
                 std::vector<char> image_data = decode_base64(mod_data.thumbnail_image);
                 if (!image_data.empty())
@@ -529,7 +529,7 @@ namespace recompui
         {
             // Set the src immediately — the renderer will show a transparent
             // placeholder until the real texture data arrives.
-            thumbnail_src = "discovery_thumb_" + std::to_string(std::hash<std::string>{}(
+            thumbnail_src = "?/discovery_thumb_" + std::to_string(std::hash<std::string>{}(
                 !mod_data.id.empty() ? mod_data.id : (!mod_data.thumbnail_url.empty() ? mod_data.thumbnail_url : mod_data.name)));
             thumbnail_image->set_src(thumbnail_src);
 

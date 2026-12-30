@@ -4,37 +4,9 @@
 #include "ui_mod_discovery.h"
 #include <algorithm>
 #include <filesystem>
-#include <cctype>
 
 namespace recompui
 {
-    // Read the same installed mod list as Manage Mods.
-    static std::optional<recomp::mods::ModDetails> installed_package(const std::string &id)
-    {
-        const auto mods = recomp::mods::get_all_mod_details(get_game_mod_id());
-        for (const auto &mod : mods)
-            if (mod.mod_id == id)
-                return mod;
-
-        auto normalize = [](const std::string &name) {
-            std::string result;
-            for (unsigned char character : name)
-                if (std::isalnum(character))
-                    result += static_cast<char>(std::tolower(character));
-            return result;
-        };
-        const std::string package_name = normalize(id.substr(id.find('-') + 1));
-        std::optional<recomp::mods::ModDetails> match;
-        for (const auto &mod : mods)
-            if (normalize(mod.mod_id) == package_name || normalize(mod.display_name) == package_name)
-            {
-                if (match)
-                    return std::nullopt;
-                match = mod;
-            }
-        return match;
-    }
-
     // Download and install a mod from the discovery
     bool ModDownloadsPanel::install_single_mod_file(
         const DiscoveryMod &mod, std::vector<std::string> &out_errors)
@@ -57,7 +29,7 @@ namespace recompui
                                        ? url.substr(last_slash + 1)
                                        : "download.zip";
             if (filename.empty())
-                filename = "thunderstore-download.zip";
+                filename = "download.zip";
             std::filesystem::path temp_file = temp_dir / filename;
 
             http_download_to_file(url, temp_file.string());
@@ -129,7 +101,7 @@ namespace recompui
                 continue;
 
             // Check if we already have it installed, and that it satisfies the required version, if we do then we can skip trying to install it.
-            auto installed_dep_details = installed_package(dep_id);
+            auto installed_dep_details = recomp::mods::get_details_for_mod(dep_id);
             if (installed_dep_details.has_value() && !required_version.empty())
             {
                 std::string installed_ver = installed_dep_details->version.to_string();
@@ -309,7 +281,7 @@ namespace recompui
     ModInstallStatus
     ModDownloadsPanel::get_mod_install_status(const DiscoveryMod &mod)
     {
-        auto details = installed_package(mod.id);
+        auto details = recomp::mods::get_details_for_mod(mod.id);
         if (!details.has_value())
         {
             // Check whether all dependencies are satisfiable before declaring NotInstalled
@@ -322,7 +294,7 @@ namespace recompui
                 if (dep_id.empty())
                     continue;
 
-                auto installed = installed_package(dep_id);
+                auto installed = recomp::mods::get_details_for_mod(dep_id);
                 if (installed.has_value())
                 {
                     if (required_version.empty())
